@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" class="<%= theme === 'dark' ? 'dark' : '' %>" data-theme="<%= theme %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Settings - <%= siteSettings.siteName %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            DEFAULT: '#1a1a1a',
+                            secondary: '#2d2d2d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-500">
+    <!-- Simple Header with Back Button -->
+    <header class="bg-white dark:bg-gray-800 shadow-md">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="/admin" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                    </svg>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="min-h-screen pt-12 pb-12 px-4">
+        <div class="max-w-3xl mx-auto">
+            <!-- Header Section -->
+            <div class="mb-8">
+                <h1 class="text-4xl font-bold mb-4 gradient-text">Organization Settings</h1>
+                <p class="text-gray-600 dark:text-gray-400">Customize your organization's branding</p>
+            </div>
+
+            <!-- Settings Form -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                <form id="settingsForm" action="/admin/settings" method="POST" class="space-y-6">
+                    <!-- Organization Name Input -->
+                    <div>
+                        <label for="siteName" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Organization Name
+                        </label>
+                        <input type="text" 
+                               id="siteName" 
+                               name="siteName" 
+                               value="<%= siteSettings.siteName %>"
+                               required
+                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                               placeholder="Enter your organization name">
+                        <div id="siteNameError" class="hidden text-red-500 text-sm mt-1"></div>
+                    </div>
+
+                    <!-- Organization Description Input -->
+                    <div>
+                        <label for="siteDescription" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Organization Description
+                        </label>
+                        <textarea id="siteDescription" 
+                                  name="siteDescription" 
+                                  required
+                                  rows="4"
+                                  class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                                  placeholder="Enter your organization description"><%= siteSettings.siteDescription %></textarea>
+                        <div id="siteDescriptionError" class="hidden text-red-500 text-sm mt-1"></div>
+                    </div>
+
+                    <!-- Color Settings -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Primary Color -->
+                        <div>
+                            <label for="primaryColor" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Primary Color
+                            </label>
+                            <div class="flex items-center space-x-2">
+                                <input type="color" 
+                                       id="primaryColor" 
+                                       name="primaryColor" 
+                                       value="<%= siteSettings.primary_color || '#f97316' %>"
+                                       class="h-10 w-20 rounded cursor-pointer"
+                                       onchange="updateColorPreview('primaryColor', 'primaryColorPreview')">
+                                <input type="text" 
+                                       id="primaryColorPreview"
+                                       value="<%= siteSettings.primary_color || '#f97316' %>"
+                                       class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                                       placeholder="#f97316"
+                                       onchange="updateColorPicker('primaryColor', this.value)">
+                            </div>
+                        </div>
+
+                        <!-- Secondary Color -->
+                        <div>
+                            <label for="secondaryColor" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Secondary Color
+                            </label>
+                            <div class="flex items-center space-x-2">
+                                <input type="color" 
+                                       id="secondaryColor" 
+                                       name="secondaryColor" 
+                                       value="<%= siteSettings.secondary_color || '#9333ea' %>"
+                                       class="h-10 w-20 rounded cursor-pointer"
+                                       onchange="updateColorPreview('secondaryColor', 'secondaryColorPreview')">
+                                <input type="text" 
+                                       id="secondaryColorPreview"
+                                       value="<%= siteSettings.secondary_color || '#9333ea' %>"
+                                       class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                                       placeholder="#9333ea"
+                                       onchange="updateColorPicker('secondaryColor', this.value)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex justify-end pt-4">
+                        <button type="submit" 
+                                class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-orange-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Color picker functions
+        function updateColorPreview(colorPickerId, previewId) {
+            const colorPicker = document.getElementById(colorPickerId);
+            const preview = document.getElementById(previewId);
+            if (colorPicker && preview && colorPicker.value) {
+                preview.value = colorPicker.value;
+            }
+        }
+
+        function updateColorPicker(colorPickerId, previewId) {
+            const colorPicker = document.getElementById(colorPickerId);
+            const preview = document.getElementById(previewId);
+            if (colorPicker && preview && preview.value) {
+                // Clean the input value and validate
+                const cleanValue = preview.value.trim();
+                if (/^#[0-9A-Fa-f]{6}$/i.test(cleanValue)) {
+                    colorPicker.value = cleanValue;
+                } else {
+                    // If invalid, reset to default
+                    const defaultColor = colorPickerId === 'primaryColor' ? '#f97316' : '#9333ea';
+                    preview.value = defaultColor;
+                    colorPicker.value = defaultColor;
+                }
+            }
+        }
+
+        // Form validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('settingsForm');
+            if (!form) return;
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form elements with safety checks
+                const siteNameEl = document.getElementById('siteName');
+                const siteDescriptionEl = document.getElementById('siteDescription');
+                const primaryColorEl = document.getElementById('primaryColor');
+                const secondaryColorEl = document.getElementById('secondaryColor');
+                
+                if (!siteNameEl || !siteDescriptionEl || !primaryColorEl || !secondaryColorEl) {
+                    alert('Form elements not found. Please refresh the page.');
+                    return;
+                }
+                
+                // Get form values with proper fallbacks
+                const siteName = siteNameEl.value.trim();
+                const siteDescription = siteDescriptionEl.value.trim();
+                const primaryColor = primaryColorEl.value.trim() || '#f97316';
+                const secondaryColor = secondaryColorEl.value.trim() || '#9333ea';
+                
+                let isValid = true;
+                let errorMessages = [];
+
+                // Reset error messages
+                const siteNameError = document.getElementById('siteNameError');
+                const siteDescriptionError = document.getElementById('siteDescriptionError');
+                
+                if (siteNameError) siteNameError.classList.add('hidden');
+                if (siteDescriptionError) siteDescriptionError.classList.add('hidden');
+
+                // Validate site name
+                if (!siteName) {
+                    if (siteNameError) {
+                        siteNameError.textContent = 'Organization name is required';
+                        siteNameError.classList.remove('hidden');
+                    }
+                    isValid = false;
+                    errorMessages.push('Organization name is required');
+                }
+
+                // Validate site description
+                if (!siteDescription) {
+                    if (siteDescriptionError) {
+                        siteDescriptionError.textContent = 'Organization description is required';
+                        siteDescriptionError.classList.remove('hidden');
+                    }
+                    isValid = false;
+                    errorMessages.push('Organization description is required');
+                }
+
+                // Validate colors with more lenient pattern
+                const hexPattern = /^#[0-9A-Fa-f]{6}$/;
+                if (!hexPattern.test(primaryColor)) {
+                    errorMessages.push('Primary color must be a valid hex code (e.g. #f97316)');
+                    isValid = false;
+                }
+                if (!hexPattern.test(secondaryColor)) {
+                    errorMessages.push('Secondary color must be a valid hex code (e.g. #9333ea)');
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    alert('Please fix the following errors:\n' + errorMessages.join('\n'));
+                    return;
+                }
+
+                // Submit form using fetch with proper error handling
+                fetch('/admin/settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        siteName: siteName,
+                        siteDescription: siteDescription,
+                        primaryColor: primaryColor,
+                        secondaryColor: secondaryColor
+                    })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Show success message and redirect
+                        alert('Settings updated successfully!');
+                        // Force a page refresh to ensure all changes are applied
+                        window.location.reload();
+                    } else {
+                        alert(data.message || 'Error updating settings');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error updating settings. Please try again.');
+                });
+            });
+        });
+    </script>
+</body>
+</html> 

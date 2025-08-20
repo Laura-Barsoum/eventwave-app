@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" class="<%= theme === 'dark' ? 'dark' : '' %>" data-theme="<%= theme %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= siteSettings.siteName %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '<%- siteSettings.primaryColor %>',
+                        secondary: '<%- siteSettings.secondaryColor %>',
+                        dark: {
+                            DEFAULT: '#1a1a1a',
+                            secondary: '#2d2d2d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        :root {
+            --primary-color: <%- siteSettings.primaryColor %>;
+            --secondary-color: <%- siteSettings.secondaryColor %>;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-500" 
+      data-user-role="<%= user ? user.role : '' %>" 
+      data-user-logged-in="<%= user ? 'true' : 'false' %>">
+    <%- include('partials/header') %>
+
+    <div class="min-h-screen flex flex-col">
+        <!-- Main Content -->
+        <main class="flex-grow flex items-center justify-center px-4">
+            <div class="max-w-4xl w-full">
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl font-bold mb-4 gradient-text">Welcome to <%= siteSettings.siteName %></h1>
+                    <p class="text-xl text-gray-600 dark:text-gray-400"><%= siteSettings.siteDescription %></p>
+                </div>
+
+                <% if (error) { %>
+                    <div class="mb-8 bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg relative" role="alert">
+                        <span class="block sm:inline"><%= error %></span>
+                    </div>
+                <% } %>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Admin Portal Card -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
+                        <div class="w-12 h-12 rounded-lg gradient-bg flex items-center justify-center mb-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-bold mb-4">Organiser Portal</h2>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6">
+                            Create and manage your events. Set up ticket types, track bookings, and engage with your audience.
+                        </p>
+                        <button onclick="accessPortal('admin')" class="block w-full px-6 py-3 gradient-bg text-white text-center rounded-lg hover:opacity-90 transition-all duration-200">
+                            Access Organiser Portal
+                        </button>
+                    </div>
+
+                    <!-- Attendee Portal Card -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
+                        <div class="w-12 h-12 rounded-lg gradient-bg flex items-center justify-center mb-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-bold mb-4">Attendee Portal</h2>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6">
+                            Discover and book events. View event details, purchase tickets, and manage your bookings.
+                        </p>
+                        <button onclick="accessPortal('user')" class="block w-full px-6 py-3 gradient-bg text-white text-center rounded-lg hover:opacity-90 transition-all duration-200">
+                            Access Attendee Portal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <%- include('partials/footer') %>
+
+    <script src="/js/themeToggle.js"></script>
+    
+    <script>
+        // User data passed from server via data attributes
+        const currentUserRole = document.body.getAttribute('data-user-role') || '';
+        const isLoggedIn = document.body.getAttribute('data-user-logged-in') === 'true';
+        
+        function accessPortal(portalType) {
+            // If no user is logged in, proceed normally
+            if (!isLoggedIn) {
+                window.location.href = `/auth/signin?portal=${portalType}`;
+                return;
+            }
+            
+            // Check if user is trying to access the wrong portal
+            if (portalType === 'admin' && currentUserRole !== 'admin') {
+                showPortalAlert('attendee', 'organiser');
+                return;
+            }
+            
+            if (portalType === 'user' && currentUserRole !== 'user') {
+                showPortalAlert('organiser', 'attendee');
+                return;
+            }
+            
+            // User is accessing the correct portal, proceed
+            if (portalType === 'admin') {
+                window.location.href = '/admin';
+            } else {
+                window.location.href = '/attendee';
+            }
+        }
+        
+        function showPortalAlert(correctPortal, wrongPortal) {
+            const message = `You are currently logged in as a ${correctPortal}. To access the ${wrongPortal} portal, please log out first and then sign in with a ${wrongPortal} account.`;
+            
+            alert(message);
+            // User stays on homepage after closing alert
+        }
+    </script>
+</body>
+</html> 

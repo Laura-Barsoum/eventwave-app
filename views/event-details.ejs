@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" class="<%= theme === 'dark' ? 'dark' : '' %>" data-theme="<%= theme %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= event.title %> - <%= siteSettings.siteName %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '<%- siteSettings.primaryColor %>',
+                        secondary: '<%- siteSettings.secondaryColor %>'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-500">
+    <%- include('partials/attendee-nav', { path: '/events', user: user }) %>
+
+    <main class="min-h-screen pt-24 pb-12 px-4">
+        <div class="max-w-4xl mx-auto">
+            <div class="mb-8">
+                <a href="/events" class="inline-flex items-center text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Back to Events
+                </a>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div class="p-8">
+                    <h1 class="text-3xl font-bold mb-4">Event Details</h1>
+                    <h2 class="text-2xl font-semibold mb-4"><%= event.title %></h2>
+                    <p class="text-gray-600 dark:text-gray-400 mb-6"><%= event.description %></p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Event Information</h3>
+                            <div class="space-y-3">
+                                <p class="text-gray-600 dark:text-gray-400">
+                                    <span class="font-medium">Date:</span> <%= new Date(event.event_date).toLocaleDateString() %>
+                                </p>
+                                <p class="text-gray-600 dark:text-gray-400">
+                                    <span class="font-medium">Location:</span> <%= event.location %>
+                                </p>
+                                <p class="text-gray-600 dark:text-gray-400">
+                                    <span class="font-medium">Venue:</span> <%= event.venue %>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Ticket Information</h3>
+                            <div class="space-y-3">
+                                <p class="text-gray-600 dark:text-gray-400">
+                                    <span class="font-medium">Full Price:</span> £<%= event.full_price %>
+                                </p>
+                                <p class="text-gray-600 dark:text-gray-400">
+                                    <span class="font-medium">Concession Price:</span> £<%= event.concession_price %>
+                                </p>
+                                <p class="text-gray-600 dark:text-gray-400">
+                                    <span class="font-medium">Full Price Tickets Available:</span> <%= event.full_price_tickets %>
+                                </p>
+                                <p class="text-gray-600 dark:text-gray-400">
+                                    <span class="font-medium">Concession Tickets Available:</span> <%= event.concession_tickets %>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="bookingForm" class="space-y-6" action="/bookings" method="POST" onsubmit="return validateForm()">
+                        <input type="hidden" name="eventId" value="<%= event.id %>">
+                        
+                        <div>
+                            <label for="fullName" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+                            <input type="text" id="fullName" name="fullName" required
+                                class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="fullPriceTickets" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                    Full Price Tickets (£<%= event.full_price %> each)
+                                </label>
+                                <input type="number" id="fullPriceTickets" name="fullPriceTickets" min="0" max="<%= event.full_price_tickets %>" value="0"
+                                    class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                    <%= event.full_price_tickets %> tickets available
+                                </p>
+                            </div>
+
+                            <div>
+                                <label for="concessionTickets" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                    Concession Tickets (£<%= event.concession_price %> each)
+                                </label>
+                                <input type="number" id="concessionTickets" name="concessionTickets" min="0" max="<%= event.concession_tickets %>" value="0"
+                                    class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                    <%= event.concession_tickets %> tickets available
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                            <p class="text-gray-900 dark:text-gray-100">
+                                <span class="font-medium">Total Price:</span> £<span id="totalPrice">0.00</span>
+                            </p>
+                        </div>
+
+                        <button type="submit" class="w-full px-6 py-3 bg-gradient-to-r from-orange-500 to-purple-600 text-white rounded-lg hover:from-orange-600 hover:to-purple-700 transition-all duration-200">
+                            Book Tickets
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const eventData = JSON.parse('<%- JSON.stringify({ id: event.id, fullPrice: event.full_price, concessionPrice: event.concession_price, fullPriceTicketsAvailable: event.full_price_tickets, concessionTicketsAvailable: event.concession_tickets }) %>');
+
+        function updateTotalPrice() {
+            const fullPriceTickets = parseInt(document.getElementById('fullPriceTickets').value) || 0;
+            const concessionTickets = parseInt(document.getElementById('concessionTickets').value) || 0;
+            const totalPrice = (fullPriceTickets * eventData.fullPrice) + (concessionTickets * eventData.concessionPrice);
+            document.getElementById('totalPrice').textContent = totalPrice.toFixed(2);
+        }
+
+        document.getElementById('fullPriceTickets').addEventListener('input', updateTotalPrice);
+        document.getElementById('concessionTickets').addEventListener('input', updateTotalPrice);
+
+        function validateForm() {
+            const fullPriceTickets = parseInt(document.getElementById('fullPriceTickets').value) || 0;
+            const concessionTickets = parseInt(document.getElementById('concessionTickets').value) || 0;
+            const fullName = document.getElementById('fullName').value.trim();
+
+            if (!fullName) {
+                alert('Please enter your full name');
+                return false;
+            }
+
+            if (fullPriceTickets === 0 && concessionTickets === 0) {
+                alert('Please select at least one ticket');
+                return false;
+            }
+
+            if (fullPriceTickets > eventData.fullPriceTicketsAvailable) {
+                alert('Not enough full price tickets available');
+                return false;
+            }
+
+            if (concessionTickets > eventData.concessionTicketsAvailable) {
+                alert('Not enough concession tickets available');
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+</body>
+</html> 

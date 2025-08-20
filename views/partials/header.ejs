@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" class="<%= theme === 'dark' ? 'dark' : '' %>" data-theme="<%= theme %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= siteSettings.siteName %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '<%- siteSettings.primaryColor %>',
+                        secondary: '<%- siteSettings.secondaryColor %>'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-500">
+    <header class="bg-white dark:bg-gray-800 shadow-md">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="/" class="text-2xl font-bold text-primary">
+                    <%= siteSettings.siteName %>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <% if (user) { %>
+                        <% if (user.role === 'admin') { %>
+                            <a href="/admin" class="text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary">Admin Portal</a>
+                        <% } else { %>
+                            <a href="/events" class="text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary">Events</a>
+                            <a href="/user-bookings" class="text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary">My Bookings</a>
+                        <% } %>
+                        <form action="/auth/logout" method="POST" class="inline">
+                            <button type="submit" class="text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary">Logout</button>
+                        </form>
+                    <% } %>
+                    <button onclick="toggleTheme()" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700">
+                        <svg class="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path class="dark:hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                            <path class="hidden dark:block" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            html.classList.toggle('dark');
+            
+            // Update URL with new theme
+            const url = new URL(window.location.href);
+            url.searchParams.set('theme', newTheme);
+            window.history.replaceState({}, '', url);
+        }
+
+        // Set initial theme based on URL parameter or system preference
+        const urlParams = new URLSearchParams(window.location.search);
+        const themeParam = urlParams.get('theme');
+        if (themeParam) {
+            document.documentElement.setAttribute('data-theme', themeParam);
+            if (themeParam === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</body>
+</html> 

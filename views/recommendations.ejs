@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" class="<%= theme === 'dark' ? 'dark' : '' %>" data-theme="<%= theme %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommended Events - <%= siteSettings.siteName %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '<%- siteSettings.primaryColor %>',
+                        secondary: '<%- siteSettings.secondaryColor %>'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-500">
+    <%- include('partials/attendee-nav', { path: '/recommendations', user: user }) %>
+
+    <main class="min-h-screen pt-24 pb-12 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-12">
+                <h1 class="text-4xl font-bold mb-4 gradient-text">Recommended Events</h1>
+                <% if (hasBookingHistory) { %>
+                    <p class="text-gray-600 dark:text-gray-400">Events we think you'll love based on your booking history</p>
+                <% } else { %>
+                    <p class="text-gray-600 dark:text-gray-400">Here are some events you might enjoy. Book some events to get personalized AI recommendations!</p>
+                <% } %>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <% if (recommendations && recommendations.length > 0) { %>
+                    <% recommendations.forEach(event => { %>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                            <div class="p-6">
+                                <h3 class="text-xl font-semibold mb-2"><%= event.title %></h3>
+                                <p class="text-gray-600 dark:text-gray-400 mb-4"><%= event.description %></p>
+                                <div class="space-y-2 mb-4">
+                                    <p class="text-gray-600 dark:text-gray-400">
+                                        <span class="font-medium">Date:</span> <%= new Date(event.event_date).toLocaleDateString() %>
+                                    </p>
+                                    <p class="text-gray-600 dark:text-gray-400">
+                                        <span class="font-medium">Location:</span> <%= event.location %>
+                                    </p>
+                                    <p class="text-gray-600 dark:text-gray-400">
+                                        <span class="font-medium">Venue:</span> <%= event.venue %>
+                                    </p>
+                                </div>
+                                <div class="space-y-2 mb-4">
+                                    <p class="text-gray-600 dark:text-gray-400">
+                                        <span class="font-medium">Full Price:</span> £<%= event.full_price %>
+                                    </p>
+                                    <p class="text-gray-600 dark:text-gray-400">
+                                        <span class="font-medium">Concession Price:</span> £<%= event.concession_price %>
+                                    </p>
+                                </div>
+                                <a href="/events/<%= event.id %>" class="block w-full px-6 py-3 bg-gradient-to-r from-orange-500 to-purple-600 text-white text-center rounded-lg hover:from-orange-600 hover:to-purple-700 transition-all duration-200">
+                                    View Event
+                                </a>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-span-full text-center py-12">
+                        <% if (hasBookingHistory) { %>
+                            <p class="text-gray-600 dark:text-gray-400 mb-4">No recommendations available yet.</p>
+                            <p class="text-gray-600 dark:text-gray-400 mb-6">Book some events to help us understand your preferences!</p>
+                        <% } else { %>
+                            <p class="text-gray-600 dark:text-gray-400 mb-4">No events available at the moment.</p>
+                            <p class="text-gray-600 dark:text-gray-400 mb-6">Check back later for new events!</p>
+                        <% } %>
+                        <a href="/events" class="inline-block px-6 py-3 bg-gradient-to-r from-orange-500 to-purple-600 text-white rounded-lg hover:from-orange-600 hover:to-purple-700 transition-all duration-200">
+                            Browse All Events
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </main>
+
+    <%- include('partials/footer') %>
+</body>
+</html> 

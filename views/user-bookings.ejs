@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" class="<%= theme === 'dark' ? 'dark' : '' %>" data-theme="<%= theme %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - <%= siteSettings.siteName %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '<%- siteSettings.primaryColor %>',
+                        secondary: '<%- siteSettings.secondaryColor %>'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-500">
+    <%- include('partials/header') %>
+
+    <main class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-bold mb-8">My Bookings</h1>
+
+            <% if (bookings && bookings.length > 0) { %>
+                <div class="space-y-6">
+                    <% bookings.forEach(booking => { %>
+                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
+                                <div>
+                                    <h2 class="text-xl font-semibold mb-2"><%= booking.event_title || 'N/A' %></h2>
+                                    <p class="text-gray-600 dark:text-gray-300">
+                                        <% if (booking.event_date) { %>
+                                            <% let parsedDate = new Date(booking.event_date); %>
+                                            <% if (parsedDate.toString() !== 'Invalid Date') { %>
+                                                <%= parsedDate.toLocaleDateString() %>
+                                            <% } else { %>
+                                                <%= booking.event_date.split('T')[0] || booking.event_date.split(' ')[0] || booking.event_date %>
+                                            <% } %>
+                                        <% } else { %>
+                                            N/A
+                                        <% } %>
+                                        at <%= booking.venue || 'N/A' %>, <%= booking.location || 'N/A' %>
+                                    </p>
+                                </div>
+                                <div class="mt-4 md:mt-0">
+                                    <span class="inline-block px-3 py-1 rounded-full text-sm font-medium <%= booking.status === 'confirmed' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' %>">
+                                        <%= booking.status ? (booking.status.charAt(0).toUpperCase() + booking.status.slice(1)) : 'Unknown' %>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    <div>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">Full Price Tickets</p>
+                                        <p class="font-semibold"><%= typeof booking.full_price_tickets !== 'undefined' ? booking.full_price_tickets : 'N/A' %></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">Concession Tickets</p>
+                                        <p class="font-semibold"><%= typeof booking.concession_tickets !== 'undefined' ? booking.concession_tickets : 'N/A' %></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">Total Amount</p>
+                                        <p class="font-semibold">£<%= typeof booking.total_price !== 'undefined' ? Number(booking.total_price).toFixed(2) : 'N/A' %></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">Booking Date</p>
+                                        <% if (booking.created_at || booking.booking_date) { %>
+                                            <% let dateVal = booking.created_at || booking.booking_date; %>
+                                            <% let parsedBookingDate = new Date(dateVal); %>
+                                            <% if (parsedBookingDate.toString() !== 'Invalid Date') { %>
+                                                <p class="font-semibold"><%= parsedBookingDate.toLocaleDateString() %></p>
+                                            <% } else { %>
+                                                <p class="font-semibold"><%= dateVal.split('T')[0] || dateVal.split(' ')[0] || dateVal %></p>
+                                            <% } %>
+                                        <% } else { %>
+                                            <p class="font-semibold">N/A</p>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-8 text-center">
+                    <h2 class="text-2xl font-semibold mb-4">No Bookings Yet</h2>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">You haven't made any bookings yet. Browse our events to find something you'll love!</p>
+                    <a href="/events" class="inline-block bg-primary text-white px-6 py-3 rounded-lg hover:opacity-90 transition-opacity">
+                        Browse Events
+                    </a>
+                </div>
+            <% } %>
+
+            <!-- Removed recommended events section -->
+        </div>
+    </main>
+
+    <%- include('partials/footer') %>
+</body>
+</html> 

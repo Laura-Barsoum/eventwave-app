@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" class="<%= theme === 'dark' ? 'dark' : '' %>" data-theme="<%= theme %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Events - <%= siteSettings.siteName %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '<%- siteSettings.primaryColor %>',
+                        secondary: '<%- siteSettings.secondaryColor %>'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-500">
+    <%- include('../partials/admin-nav') %>
+
+    <main class="container mx-auto px-4 py-8 pt-24">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-3xl font-bold">Manage Events</h1>
+                <a href="/admin" class="inline-block bg-primary text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
+                    Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Published Events -->
+            <div class="mb-12">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">Published Events</h2>
+                <div class="grid gap-6">
+                    <% if (publishedEvents.length === 0) { %>
+                        <p class="text-gray-600 dark:text-gray-400">No published events yet.</p>
+                    <% } else { %>
+                        <% publishedEvents.forEach(event => { %>
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-colors duration-200">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div>
+                                        <h3 class="text-xl font-semibold mb-2 text-gray-900 dark:text-white"><%= event.title %></h3>
+                                        <p class="text-gray-600 dark:text-gray-400 mb-2"><%= event.description %></p>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                                            <p>Created: <%= new Date(event.created_at).toLocaleDateString() %></p>
+                                            <p>Published: <%= new Date(event.published_at).toLocaleDateString() %></p>
+                                            <p>Event Date: <%= new Date(event.event_date).toLocaleDateString() %></p>
+                                            <p>Location: <%= event.location %></p>
+                                            <p>Venue: <%= event.venue %></p>
+                                            <p>Total Bookings: <%= eventBookings[event.id] %></p>
+                                            <p>Total Revenue: £<%= Number(event.total_revenue || 0).toFixed(2) %></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button data-action="unpublish" data-event-id="<%= event.id %>" class="px-3 py-1 bg-gray-500 text-white rounded hover:opacity-90 transition-opacity">
+                                            Unpublish
+                                        </button>
+                                        <a href="/admin/events/<%= event.id %>" class="px-3 py-1 bg-primary text-white rounded hover:opacity-90 transition-opacity">
+                                            Edit
+                                        </a>
+                                        <button data-action="delete" data-event-id="<%= event.id %>" class="px-3 py-1 bg-red-500 text-white rounded hover:opacity-90 transition-opacity">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Draft Events -->
+            <div class="mb-12">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">Draft Events</h2>
+                <div class="grid gap-6">
+                    <% if (draftEvents.length === 0) { %>
+                        <p class="text-gray-600 dark:text-gray-400">No draft events.</p>
+                    <% } else { %>
+                        <% draftEvents.forEach(event => { %>
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-colors duration-200">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div>
+                                        <h3 class="text-xl font-semibold mb-2 text-gray-900 dark:text-white"><%= event.title %></h3>
+                                        <p class="text-gray-600 dark:text-gray-400 mb-2"><%= event.description %></p>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                                            <p>Created: <%= new Date(event.created_at).toLocaleDateString() %></p>
+                                            <p>Event Date: <%= new Date(event.event_date).toLocaleDateString() %></p>
+                                            <p>Location: <%= event.location %></p>
+                                            <p>Venue: <%= event.venue %></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button data-action="publish" data-event-id="<%= event.id %>" class="px-3 py-1 bg-primary text-white rounded hover:opacity-90 transition-opacity">
+                                            Publish
+                                        </button>
+                                        <a href="/admin/events/<%= event.id %>" class="px-3 py-1 bg-secondary text-white rounded hover:opacity-90 transition-opacity">
+                                            Edit
+                                        </a>
+                                        <button data-action="delete" data-event-id="<%= event.id %>" class="px-3 py-1 bg-red-500 text-white rounded hover:opacity-90 transition-opacity">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize theme on page load
+        function initTheme() {
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.classList.toggle('dark', currentTheme === 'dark');
+        }
+
+        // Initialize theme when page loads
+        initTheme();
+
+        // Add event listeners for action buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('[data-action]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const action = this.getAttribute('data-action');
+                    const eventId = this.getAttribute('data-event-id');
+                    
+                    switch(action) {
+                        case 'publish':
+                            publishEvent(eventId);
+                            break;
+                        case 'unpublish':
+                            unpublishEvent(eventId);
+                            break;
+                        case 'delete':
+                            deleteEvent(eventId);
+                            break;
+                    }
+                });
+            });
+        });
+
+        async function publishEvent(eventId) {
+            if (!confirm('Are you sure you want to publish this event?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/events/${eventId}/publish`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert(result.message || 'Failed to publish event. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error publishing event:', error);
+                alert('Failed to publish event. Please try again.');
+            }
+        }
+
+        async function unpublishEvent(eventId) {
+            if (!confirm('Are you sure you want to unpublish this event?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/events/${eventId}/draft`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert(result.message || 'Failed to unpublish event. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error unpublishing event:', error);
+                alert('Failed to unpublish event. Please try again.');
+            }
+        }
+
+        async function deleteEvent(eventId) {
+            if (!confirm('Are you sure you want to delete this event?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/events/${eventId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert(result.message || 'Failed to delete event. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error deleting event:', error);
+                alert('Failed to delete event. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html> 
